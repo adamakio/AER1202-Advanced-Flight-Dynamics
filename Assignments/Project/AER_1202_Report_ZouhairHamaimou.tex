@@ -1,0 +1,729 @@
+\documentclass[12pt]{article}
+\usepackage[letterpaper, margin=0.75in]{geometry} % Set paper size and margins
+\usepackage{times} % Set font to Times New Roman
+\usepackage{fancyhdr} % For headers and footers
+\usepackage{titlesec} % To adjust section spacing
+\usepackage{setspace} % For single-spacing
+\usepackage{graphicx} % For including images
+\usepackage{hyperref} % For hyperlinks
+\usepackage{caption} % For captions
+\usepackage{float} % For precise float placement
+\usepackage{amsmath} % For advanced math environments like bmatrix
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{subfigure}
+
+
+% Single-spacing and setting line spacing constraint
+\renewcommand{\baselinestretch}{1.0}
+\setlength{\lineskiplimit}{0.0pt} % Ensure no extra line space
+\setlength{\lineskip}{0.0pt}
+\setlength{\parindent}{0pt}
+
+
+% Footer with page numbers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{Page \thepage} % Simple page numbering
+
+% Section titles formatting
+\titleformat{\section}{\large\bfseries}{\thesection.}{1em}{}
+\titlespacing{\section}{0pt}{*4}{*2}
+
+
+% Begin Document
+\begin{document}
+
+% Title Page
+\begin{titlepage}
+    \centering
+    \vspace*{1in}
+    {\Huge\bfseries Project Report\\[0.5em]}
+    {\Large AER1202 Advanced Flight Dynamics}\\[2em]
+    \textbf{Name:} Zouhair Adam Hamaimou \\
+    \textbf{Student Number:} 1004891986 \\
+    \vspace*{2em}
+    \textit{Disclaimer: This is my own independent work.}
+    \vfill
+    \textbf{Submission Date:} \today
+\end{titlepage}
+
+% Main Content
+\section{Modeling}
+\subsection{Nonlinear Flight Dynamics}
+In the body frame, the forces and moments acting on the aircraft in matrix format are given by:
+\[
+\mathbf{f} = m\left(\dot{\mathbf{v}} + \boldsymbol{\omega}^\times \mathbf{v}\right), \quad
+\boldsymbol{\tau} = \boldsymbol{\omega}^\times \mathbf{I} \boldsymbol{\omega} + \mathbf{I} \dot{\boldsymbol{\omega}},
+\]
+where \( \mathbf{v} = \begin{bmatrix}u & v & w\end{bmatrix}^T \) represents the translational velocity vector, \( \boldsymbol{\omega} = \begin{bmatrix}p & q & r\end{bmatrix}^T \) is the angular velocity vector,  \( m \) is the mass of the aircraft, and \( \mathbf{I} \) is the moment of inertia matrix, expanded as follows:
+\[
+\mathbf{I} = \begin{bmatrix}I_{xx} & -I_{xy} & -I_{xz} \\ -I_{yx} & I_{yy} & -I_{yz}\\ -I_{zx} & -I_{zy} & I_{zz}\end{bmatrix}   
+\]
+
+The force approximation uses a Taylor series expansion around the following equilibrium point:
+\begin{align*}
+\mathbf{f}_e & = \begin{bmatrix}X_e & Y_e & Z_e\end{bmatrix}^T = \mathbf{0} \\
+\mathbf{v}_e & = \begin{bmatrix}U_e & 0 & 0\end{bmatrix}^T \Rightarrow \dot{\mathbf{v}}_e = \mathbf{0}\\
+\boldsymbol{\omega}_e & = \dot{\boldsymbol{\omega}_e} = \mathbf{0} 
+\end{align*}
+The forces in the body frame can be expressed as:
+\begin{align*}
+\mathbf{f} &= \begin{bmatrix}
+X \\ Y \\ Z
+\end{bmatrix}
+= 
+\begin{bmatrix}
+X_e \\ Y_e \\ Z_e
+\end{bmatrix}
++ \mathbf{H}_1(\mathbf{v} - \mathbf{v}_e) + \mathbf{H}_2 (\boldsymbol{\omega} - \boldsymbol{\omega}_e) + \mathbf{H}_3 (\dot{\mathbf{v}} - \dot{\mathbf{v}}_e) + \mathbf{H}_4 (\dot{\boldsymbol{\omega}} - \dot{\boldsymbol{\omega}}_e) + \mathbf{J}_1 \mathbf{u}_1 + \mathbf{J}_2 \mathbf{u}_2
+\end{align*}
+where $\mathbf{u}_1 = \begin{bmatrix} \delta_e & \delta_p\end{bmatrix}^T$ and $\mathbf{u}_2 =\begin{bmatrix} \delta_a & \delta_r
+\end{bmatrix}^T$.
+By plugging in the equilibrium conditions, the approximation simplifies to:
+\[
+\mathbf{f} = \begin{bmatrix}\mathbf{H}_1 & \mathbf{H}_2\end{bmatrix} \mathbf{x} + \begin{bmatrix}\mathbf{H}_3 & \mathbf{H}_4\end{bmatrix} \dot{\mathbf{x}} + \begin{bmatrix}\mathbf{J}_1 & \mathbf{J}_2\end{bmatrix}\mathbf{u} - \mathbf{H}_1 \mathbf{v}_e 
+\]
+where $\mathbf{H}_i$ and $\mathbf{J}_i$ are the forces aerodynamic and control derivatives matrices, found in Appendix~\ref{sec:aerodynamic_control_derivatives} and 
+\[
+\mathbf{x} = \begin{bmatrix}
+u &  v & w & p & q & r
+\end{bmatrix}^T \quad \text{and} \quad
+\mathbf{u} = \begin{bmatrix}
+\delta_e & \delta_p & \delta_a & \delta_r
+\end{bmatrix}^T.
+\]
+Similarly, the moments $\boldsymbol{\tau} = \begin{bmatrix}L & M & N\end{bmatrix}^T$ can be expanded around the equilibrium $\begin{bmatrix}L_e & M_e & N_e\end{bmatrix}^T = \mathbf{0}$ as follows:
+\[
+\boldsymbol{\tau} = \begin{bmatrix}\mathbf{Q}_1 & \mathbf{Q}_2\end{bmatrix} \mathbf{x} + \begin{bmatrix}\mathbf{Q}_3 & \mathbf{Q}_4\end{bmatrix} \dot{\mathbf{x}} + \begin{bmatrix}\mathbf{R}_1 & \mathbf{R}_2\end{bmatrix}\mathbf{u} - \mathbf{Q}_1 \mathbf{v}_e 
+\]
+where $\mathbf{Q}_i$ and $\mathbf{R}_i$ are the moments aerodynamic and control derivatives matrices, found in Appendix~\ref{sec:aerodynamic_control_derivatives}.
+Combining the force and moment approximations, the nonlinear flight dynamics of the aircraft are:
+\[
+\dot{\mathbf{x}} =  \mathbf{f}(\mathbf{x}, \mathbf{u})
+=\begin{bmatrix}
+m \mathbf{1} - \mathbf{H}_3 & -\mathbf{H}_4 \\
+-\mathbf{Q}_3 & \mathbf{I} - \mathbf{Q}_4
+\end{bmatrix}^{-1}\left(
+\begin{bmatrix}
+\mathbf{H}_1 - m \boldsymbol{\omega}^\times & \mathbf{H}_2 \\
+\mathbf{Q}_1 & \mathbf{Q}_2 - \boldsymbol{\omega}^\times \mathbf{I}
+\end{bmatrix}\mathbf{x}
++
+\begin{bmatrix}
+\mathbf{J}_1 & \mathbf{J}_2 \\
+\mathbf{R}_1 & \mathbf{R}_2
+\end{bmatrix}\mathbf{u}
+- 
+\begin{bmatrix}
+\mathbf{H}_1 \\ \mathbf{Q}_1
+\end{bmatrix} \mathbf{v}_e\right)
+\]
+\subsection{Linearized State-Space Form}
+
+The nonlinear equations of motion are linearized using small perturbation theory around the steady flight condition. Furthermore, we decouple the equations into longitudinal and lateral motions. We also assume the aircraft is vertically symmetric (valid in the case of the B747-100 aircraft), giving $I_{xy} = I_{yz} = 0$.
+
+\subsubsection*{Longitudinal Dynamics}
+
+The longitudinal forces (\( X \), \( Z \)) and pitching moment (\( M \)) depend primarily on longitudinal variables \( u, w, q, \theta \), and control inputs \( \delta_e, \delta_p \). The small perturbation force and moment equations are:
+
+\[
+\begin{aligned}
+X - mg\sin \theta = m\left(\dot{u} +qw-rv\right) &\Rightarrow X_e + \Delta X - mg \sin(\theta_e + \Delta \theta) = m\Delta \dot{u} \\
+Z + mg\cos \theta = m\left(\dot{w} +pv-qu\right) &\Rightarrow Z_e + \Delta Z + mg \cos(\theta_e + \Delta \theta) = m(\Delta \dot{w} - U_e \Delta q) \\
+M = I_{yy} \dot{q}-I_{zx}(r^2-p^2) - (I_{zz}-I_{xx})pr &\Rightarrow M_e + \Delta M = I_{yy} \Delta \dot{q} \\
+\dot{\theta} = q\cos\phi-r\sin\phi &\Rightarrow \Delta \dot{\theta} = \Delta \dot{q}
+\end{aligned}
+\]
+
+Assuming small perturbations \( \Delta \theta \) and given the equilibrium conditions are:
+\[
+X_e = mg\sin\theta_e \, \quad Z_e = -mg\cos\theta_e \, \quad M_e = 0 \, \quad u_e = U_e \, \quad w_e = q_e = 0 \, \quad \theta_e = \theta_e
+\]
+and the longitudinal aerodynamic derivatives for the applied forces, moment and control and assuming the rate derivatives are negligible compared with other terms, except $Z_{\dot{w}}$ and $M_{\dot{w}}$ , as they are related to the unsteady change rate of the angle of attack $\alpha$. Then, the linearized longitudinal equations in state-space form are:
+\[
+\dot{\mathbf{x}} = \mathbf{A}_{long} \mathbf{x} + \mathbf{B}_{long} \mathbf{u}
+\]
+where \( \mathbf{x} = \begin{bmatrix} \Delta u & \Delta w & \Delta q & \Delta \theta \end{bmatrix}^T \), \( \mathbf{u} = \begin{bmatrix} \delta_e & \delta_p \end{bmatrix}^T \), and 
+\[
+\mathbf{A}_{long} =
+\begin{bmatrix}
+\frac{X_u}{m} & \frac{X_w}{m} & \frac{X_q}{m} & -g \cos \theta_e \\
+\frac{Z_u}{m - Z_{\dot{w}}} & \frac{Z_w}{m - Z_{\dot{w}}} & \frac{Z_q + mU_e}{m - Z_{\dot{w}}} & -\frac{mg \sin \theta_e}{m - Z_{\dot{w}}} \\
+\frac{1}{I_{yy}} \left( M_u + \frac{Z_{u}}{m - Z_{\dot{w}}} M_{\dot{w}} \right) & \frac{1}{I_{yy}} \left( M_w + \frac{Z_{w}}{m - Z_{\dot{w}}} M_{\dot{w}} \right) & \frac{1}{I_{yy}} \left( M_q + \frac{Z_{q} + mU_e}{m - Z_{\dot{w}}} M_{\dot{w}} \right) & -\frac{1}{I_{yy}} \frac{mg\sin\theta_e}{m-Z_{\dot{w}}}M_{\dot{w}} \\
+0 & 0 & 1 & 0
+\end{bmatrix}
+\]
+
+\[
+\mathbf{B}_{long} =
+\begin{bmatrix}
+\frac{X_{\delta_e}}{m} & \frac{X_{\delta_p}}{m} \\
+\frac{Z_{\delta_e}}{m - Z_{\dot{w}}} & \frac{Z_{\delta_p}}{m - Z_{\dot{w}}} \\
+\frac{1}{I_{yy}} \left( M_{\delta_e} + \frac{Z_{\delta_{e}}}{m - Z_{\dot{w}}} M_{\dot{w}} \right) & \frac{1}{I_{yy}} \left( M_{\delta_p} + \frac{Z_{\delta_p}}{m - Z_{\dot{w}}} M_{\dot{w}} \right) \\
+0 & 0
+\end{bmatrix}
+\]
+
+\subsubsection*{Lateral Dynamics}
+
+The lateral forces (\( Y \)) and moments (\( L, N \)) depend on lateral variables \( v, p, r, \phi \) and control inputs \( \delta_a, \delta_r \). Given  $Y_e=L_e=N_e=0$, the small perturbation lateral force and moment equations are:
+
+\[
+\begin{aligned}
+Y + mg\cos\theta\sin\phi = m(\dot{v}+ru-pw) &\Rightarrow \Delta Y + mg \cos \theta_e \Delta \phi - mU_e \Delta r = m \Delta \dot{v} \\
+L = I_{xx} \dot{p}-I_{xz}(\dot{r}+pq) - (I_{yy}-I_{zz})qr &\Rightarrow \Delta L = I_{xx} \Delta \dot{p} - I_{xz} \Delta \dot{r} \\
+N = I_{zz} \dot{r}-I_{zx}(\dot{p}-qr) - (I_{xx}-I_{yy})pq &\Rightarrow \Delta N = I_{zz} \Delta \dot{r} - I_{xz} \Delta \dot{p} \\
+\dot{\phi}=p+\sin\phi\tan\theta q + \cos\phi\tan\theta r &\Rightarrow \Delta \dot{\phi} = \Delta p + \tan \theta_e \Delta r
+\end{aligned}
+\]
+Given the lateral aerodynamic derivatives for the applied forces, moment and control and assuming the lateral rate derivatives are 0, the lateral dynamics in state-space form are:
+\[
+\dot{\mathbf{x}} = \mathbf{A}_{latr} \mathbf{x} + \mathbf{B}_{latr}\mathbf{u}
+\]
+where \( \mathbf{x} = \begin{bmatrix} \Delta v & \Delta p & \Delta r & \Delta \phi \end{bmatrix}^T \), \( \mathbf{u} = \begin{bmatrix} \delta_a & \delta_r \end{bmatrix}^T \), and 
+
+\[
+\mathbf{A}_{latr} =
+\begin{bmatrix}
+\frac{Y_v}{m} & \frac{Y_p}{m} & \frac{Y_r}{m} - U_e & g \cos \theta_e \\
+I'_{xx} L_v + I'_{xz} N_v & I'_{xx} L_p + I'_{xz} N_p & I'_{xx} L_r + I'_{xz} N_r & 0 \\
+I'_{zz} N_v + I'_{xz} L_v & I'_{zz} N_p + I'_{xz} L_p & I'_{zz} N_r + I'_{xz} L_r & 0 \\
+0 & 1 & \tan \theta_e & 0
+\end{bmatrix}
+\]
+
+\[
+\mathbf{B}_{latr} =
+\begin{bmatrix}
+\frac{Y_{\delta_a}}{m} & \frac{Y_{\delta_r}}{m} \\
+I'_{xx} L_{\delta_a} + I'_{xz} N_{\delta_a} & I'_{xx} L_{\delta_r} + I'_{xz} N_{\delta_r} \\
+I'_{zz} N_{\delta_a} + I'_{xz} L_{\delta_a} & I'_{zz} N_{\delta_r} + I'_{xz} L_{\delta_r} \\
+0 & 0
+\end{bmatrix}
+\]
+where:
+\[
+I'_{xx} = \frac{I_{xx}}{I_{xx} I_{zz} - I_{xz}^2}, \quad
+I'_{zz} = \frac{I_{zz}}{I_{xx} I_{zz} - I_{xz}^2}, \quad
+I'_{xz} = \frac{I_{xz}}{I_{xx} I_{zz} - I_{xz}^2}.
+\]
+
+\subsection{Dynamic Modes}
+We use the provided B747-100 aircraft data (see Appendix~\ref{sec:b747_data}) to generate numerical results for the linear and nonlinear dynamics. From the matrices $\mathbf{A}_{long}$ and $\mathbf{A}_{latr}$, we identify the dynamic modes of the aircraft. 
+\subsubsection*{Longitudinal Modes}
+The open-loop poles of the longitudinal dynamic system, are:
+\[\lambda_{sr} = 0.0072 \quad \text{and} \quad \lambda_{rl} = -0.5629 \quad \text{and} \quad \lambda_{dr} = -0.0333 \pm 0.9469i\]
+where:
+\begin{itemize}
+\item $\lambda_{ph}$ are the eigen values of the phugoid mode characteristic of long period lightly damped oscillations with small pitch rate and angle of attack.
+\item $\lambda_{sp}$ are the eigen values of the short-period mode characteristic of short period heavily damped oscillations of the angle of attack.
+\end{itemize}
+\subsubsection*{Lateral Modes}
+The open-loop poles of the lateral dynamic system, are:
+\[\lambda_{ph} = 0.0033 \pm 0.0671i \quad \text{and} \quad \lambda_{sp} = -0.3716 \pm 0.8869i\]
+where:
+\begin{itemize}
+\item $\lambda_{sr}$ is the eigen value of the spiral mode characteristic of mainly yawing at nearly zero sideslip with some rolling. The aerodynamic forces in this mode are very small and the flight path tends to be a long, smooth return to reference path.
+\item $\lambda_{rl}$ is the eigen value of the rolling mode characteristic of pure rotation about the x-axis and significant aerodynamic variables.
+\item $\lambda_{dr}$ are the eigen values of the dutch-roll mode characteristic of almost equal yawing and rolling simultaneously.
+\end{itemize}
+\clearpage
+\section{Classical Control Channel Design}
+\subsection{Pitch Attitude Control}
+
+The transfer function between the elevator deflection and pitch angle for the B747-100 aircraft is given by:
+\[
+G_{\theta e}(s) = (s\mathbf{1} - \mathbf{A}_{long})^{-1} \mathbf{B}_{long} \vert_{(4,1)} =-\frac{1.157\,s^2 +0.3536\,s+0.003862}{s^4 +0.7498\,s^3 +0.9342\,s^2 +0.009432\,s+0.004170}
+\]
+The steady-state pitch angle corresponding to a step input of 1 degree elevator deflection is calculated as:
+\[
+\theta_{\text{ss}} = \lim_{s\to0} s\left(G_{\theta e}(s) \frac{1}{s} \right) \approx -0.926
+\]
+Since $\theta_{ss} < 0$, we use  for the sake of carrying out design/analysis, while remembering to include a negative sign to the actual control law.
+To improve stability and response a lead compensator of the following form is introduced to boost the phase margin and provide faster response by increasing the system bandwidth.
+\[
+C(s)= K\frac{Ts+1}{\alpha Ts + 1} \quad 0 < \alpha <0
+\]
+
+\paragraph{Step 1: Design $K$ to give desired steady-state value}
+A feedback gain \( K = 10 \) was tuned to achieve the desired steady-state error $e_{ss}< 10\%.$
+
+\paragraph{Step 2: Bode Plot of Uncompensated System}
+From the Bode plot of the uncompensated system \( - K G_{\theta e}(s) \), we identify the gain cross-over frequency $\omega_{gk} = 3.4341 \, rad/s$ and its phase margin $PM_k = 8.2384^\circ$ 
+
+\paragraph{Step 3: Desired Phase Margin}
+The desired phase margin was set to \( 45^\circ \), with an additional buffer of \( 11^\circ \) for robustness. Then, the lead compensator parameter \( \alpha \) was calculated as:
+\[
+\alpha = \frac{1 - \sin(\phi_{\max})}{1 + \sin(\phi_{\max})} = 0.1492
+\]
+
+\paragraph{Step 4: Critical Frequency and Lead Compensator}
+The critical frequency where \( |K G_{\theta e}(j\omega_{cr})| = \frac{1}{\sqrt{\alpha}} \) was determined and led to the compensator time constant $ T = \frac{1}{\sqrt{\alpha}\omega_{cr}} = 0.4732 \, s$.
+\subsubsection{Final Lead Compensator}
+
+\begin{table}[h!]
+    \centering
+    \caption{Pitch Control Performance Comparison}
+    \label{tab:pitch_control}
+    \begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        \textbf{System} & \textbf{Rise Time (s)} & \textbf{Peak Time (s)} & \textbf{Peak} & \textbf{Overshoot (\%)} & \textbf{Steady-State Error (\%)} \\ \hline
+        Linear          & 0.2186                 & 0.50198                & 1.1969        & 19.69                   & 2.6653                          \\ \hline
+        Nonlinear       & 0.21826                & 0.50198                & 1.2036        & 20.36                   & 3.0211                          \\ \hline
+    \end{tabular}
+\end{table}
+The final lead compensator \( C(s) \) is given as:
+\[
+C(s) = - \frac{4.732 s + 10}{0.07060144 s + 1}.
+\]
+The response of the compensated system to a step input of \( \delta_{e_r} = 1^\circ \), shown in Figure~\ref{fig:step_response_pitch}, was simulated for 30 seconds using both linear and nonlinear dynamics. Table~\ref{tab:pitch_control} summarizes the key performance metrics:
+
+\begin{itemize}
+    \item \textbf{Rise Time:} Both systems exhibit similar rise times (\( 0.2186 \, \text{s} \)).
+    \item \textbf{Peak and Overshoot:} The nonlinear system has a slightly higher peak (\( 1.2036 \)) and overshoot (\( 20.36\% \)) than the linear system (\( 1.1969 \), \( 19.69\% \)).
+    \item \textbf{Steady-State Error:} Both systems achieve low steady-state errors (\( 2.67\% \) linear, \( 3.02\% \) nonlinear).
+\end{itemize}
+
+Overall, the linear dynamics closely approximate the nonlinear system, with minor deviations in transient response and steady-state error. The compensator design ensures robust performance in both cases.
+
+\begin{figure}[H]
+    \centering
+    % Insert your step response plot here
+    \includegraphics[width=0.5\textwidth]{step_response_pitch.png}
+    \caption{Step response of the compensated system.}
+    \label{fig:step_response_pitch}
+\end{figure}
+\subsection{Speed Control}
+
+The transfer function between throttle and speed \( G_{up}(s) \) for the B747-100 system is first determined as:
+\begin{align*}
+    G_{up} &= (s\mathbf{1} - \mathbf{A}_{long})^{-1} \mathbf{B}_{long} \vert_{(1,2)} = \frac{2.942\,s^3 +2.186\,s^2 +2.730\,s}{s^4 +0.7498\,s^3 +0.9342\,s^2 +0.009432\,s+0.004170}
+\end{align*}
+
+We observe a zero at the origin, meaning a step input of throttle produces a transient speed response but no steady-state variation. Thus, speed control via throttle requires at least an integral term in the PID controller to ensure a steady-state response. Using the Ziegler-Nichols tuning method, we design the PID controller as follows:
+\begin{enumerate}
+\item Plot the open loop response and identify the time Delay \( L= 0.3 \, s \) and slope \( R = 2.9389 \, ms^{-1}\).
+\item Use the Ziegler-Nichols method is used to calculate the PID gains:
+\begin{align*}
+    K_p &= \frac{1.2}{RL} = 1.361,  \quad K_i = \frac{K_p}{2L} = 2.2684,  \quad K_d = 0.5 K_p L= 0.2042.
+\end{align*}
+\end{enumerate}
+\subsubsection{Final PID Controller}
+\[
+C_p(s) = \frac{0.2042 \, s^2 + 1.361 \, s + 2.2684}{s^2}
+\]
+
+\begin{table}[h!]
+    \centering
+    \caption{Speed Control Performance Comparison}
+    \label{tab:speed_control}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{System} & \textbf{Rise Time (s)} & \textbf{Peak Time (s)} & \textbf{Peak} & \textbf{Steady-State Error (\%)} \\ \hline
+        Linear          & 0                     & 1.1231                 & 244.98        & 0.53833                          \\ \hline
+        Nonlinear       & 0                     & 2.5194                 & 243.76        & 35.988                           \\ \hline
+    \end{tabular}
+\end{table}
+
+The response of the compensated system to a step input (from $U_e=235.9\, ms^{-1}$ to $U_f=243.8\, ms^{-1}$) as shown in Figure~\ref{fig:step_response_speed}, was simulated for 30 seconds using both linear and nonlinear dynamics. Table~\ref{tab:speed_control} summarizes the key performance metrics:
+
+\begin{itemize}
+    \item \textbf{Rise Time:} Both systems exhibit negligible rise times, indicating an immediate response to the step input.
+    \item \textbf{Peak and Peak Time:} The linear system achieves a slightly higher peak (\( 244.98 \, \text{m/s} \)) at an earlier time (\( 1.1231 \, \text{s} \)) compared to the nonlinear system (\( 243.76 \, \text{m/s} \), \( 2.5194 \, \text{s} \)).
+    \item \textbf{Steady-State Error:} The linear system shows minimal steady-state error (\( 0.54\% \)), while the nonlinear system has a larger steady-state error (\( 35.99\% \)).
+\end{itemize}
+
+The PID controller effectively regulates the linear system response, achieving minimal error and a faster response time. However, the nonlinear system exhibits greater steady-state error, likely due to the influence of nonlinear dynamics.
+
+\begin{figure}[H]
+    \centering
+    % Insert your step response plot here
+    \includegraphics[width=0.5\textwidth]{closed_loop_speed_response.png}
+    \caption{Step response of the compensated system for speed control.}
+    \label{fig:step_response_speed}
+\end{figure}
+\clearpage
+\section{State-Space LQT Control Design}
+We seek to design a LQT controller to track a desired altitude $h_c$ and speed $u_c$. Starting from the linearized longitudinal equations of motion:
+\[
+\dot{\mathbf{x}} = \mathbf{A}_{long} \mathbf{x} + \mathbf{B}_{long} \mathbf{u}
+\]
+where \( \mathbf{x} = \begin{bmatrix} u &  w & q & \theta \end{bmatrix}^T \) are deviations from the equilibrium state and \( \mathbf{u} = \begin{bmatrix} \delta_e & \delta_p \end{bmatrix}^T \). We augment the system to have the form:
+\begin{align*}
+\dot{\mathbf{x}}_{aug} &= \mathbf{A}_{aug} \mathbf{x}_{aug} + \mathbf{B}_{aug} \mathbf{u}_{aug} + \mathbf{Er}\\
+\mathbf{y} &= \mathbf{C}_{aug} \mathbf{x}_{aug} + \mathbf{Fr}
+\end{align*}
+where:
+\begin{itemize}
+\item \( \mathbf{x}_{aug} = \begin{bmatrix} \mathbf{x}^T & \mathbf{x}_c^T \end{bmatrix}^T \) includes $\mathbf{x}$ and other states $\mathbf{x}_c$ required for control.
+\item \( \mathbf{u}_{aug} \) includes the control input signals to the actuators: $u_e$ for the altitude controller via the elevator channel and $u_p$ for the speed controller via the propulsion channel.
+\item $\mathbf{r}$ is the reference signal: $h_c$ for the altitude controller and $u_c$ for the speed controller
+\item $\mathbf{y}$ is the output of the system which is used for feedback control.
+\end{itemize}
+We then use LQT to design the control law $\mathbf{u}_{aug} = -\mathbf{Ky}$:
+\begin{enumerate}
+\item We tune the weight matrices: $\mathbf{Q} = \mathbf{Q}^T \ge 0$ and $\mathbf{R}=\mathbf{R}^T > 0$.
+\item We solve the algebraic Riccatti equation:
+$\mathbf{PA}+\mathbf{A}^T\mathbf{P} - \mathbf{PBR}^{-1}\mathbf{B}^T\mathbf{P} + \mathbf{Q} = \mathbf{0} \quad \mathbf{P}=\mathbf{P}^T$
+\item We solve for the output feedback control law: $\mathbf{KC} = \mathbf{R}^{-1}\mathbf{B}^T\mathbf{P}$
+\end{enumerate}
+\subsection{Separate Altitude Controller}
+We augment the system to include the altitude dynamics ($\dot{h}=  U_e\theta - w$), the elevator actuator dynamics ($\delta_e = \frac{1}{0.1\,s +1} u_e$), and the integral of the tracking error ($\epsilon_h = \int e_h = \int h_c - h$).
+The output of the system used for feedback control is $\mathbf{y} = \begin{bmatrix}u & w & q & \theta & h & \delta_e & e_h\end{bmatrix}^T$.  After tuning the weights, $\mathbf{Q}$ and $\mathbf{R}$, the response to a step input of $h_c = 1,000 \, m$ is shown in Figure~\ref{fig:altitude_response}.
+\subsection{Separate Speed Controller}
+We augment the system to include the throttle actuator dynamics ($\delta_p = \frac{1}{3.5\,s +1} u_p$) and the integral of the tracking error ($\epsilon_u = \int u_c - u$). The output of the system used for feedback control is $\mathbf{y} = \begin{bmatrix}u & w & q & \theta & \delta_p & \epsilon_u\end{bmatrix}^T$.  After tuning the weights, $\mathbf{Q}$ and $\mathbf{R}$, the response to a step input of $u_c = 10 \, m/s$ is shown in Figure~\ref{fig:speed_response}.
+\subsection{Unified Controller}
+We augment the system to include all the states from the previous two controllers $\begin{pmatrix} h, \delta_e, \delta_p, \epsilon_u, \epsilon_h \end{pmatrix}$. The full augmented system can be found in Appendix~\ref{unifiedaugmentedsystem}. The output of the system used for feedback control is $\mathbf{y} = \begin{bmatrix}u & \theta & h & \epsilon_u & \epsilon_h\end{bmatrix}^T$. After tuning the weights, $\mathbf{Q}$ and $\mathbf{R}$, the response to a step input of $h_c = 1,000 \, m$ and $u_c = 10 \, m/s$ is shown in Figure~\ref{fig:comparison_responses}.
+\begin{figure}[H]
+    \centering
+    \subfigure[Altitude Response]{
+        \includegraphics[width=0.45\textwidth]{altitude_response.png}
+        \label{fig:altitude_response}
+    }
+    \subfigure[Speed Response]{
+        \includegraphics[width=0.45\textwidth]{speed_response.png}
+        \label{fig:speed_response}
+    }
+    \caption{Separate altitude and speed responses using LQT.}
+    \label{fig:separate_responses}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \subfigure[Altitude Comparison]{
+        \includegraphics[width=0.45\textwidth]{comparison_altitude.png}
+        \label{fig:comparison_altitude}
+    }
+    \subfigure[Speed Comparison]{
+        \includegraphics[width=0.45\textwidth]{comparison_speed.png}
+       \label{fig:comparison_speed}
+    }
+    \caption{Comparison of altitude and speed control: separate vs unified LQT controllers.}
+    \label{fig:comparison_responses}
+\end{figure}
+\subsection{Comparison of Separate and Unified Controllers}
+The performance of the separate and unified controllers is compared in Figure~\ref{fig:comparison_responses}. For altitude control (Figure~\ref{fig:comparison_responses}(a)), the separate controller achieves zero steady-state error but exhibits a slower response time. Notably, the altitude initially drops below \( 0 \, \text{m} \) before converging to the reference \( h_c = 1000 \, \text{m} \). In contrast, the unified controller tracks the reference altitude more quickly, without significant undershoot.\\
+\newline
+For speed control (Figure~\ref{fig:comparison_responses}(b)), both the separate and unified controllers achieve zero steady-state error. However, the unified controller converges more slowly compared to the separate controller. Despite this, the unified controller effectively accounts for the coupling between altitude and speed dynamics, ensuring coordinated behavior. Overall, the unified controller delivers improved altitude performance while maintaining acceptable speed tracking, highlighting its advantage in managing coupled dynamics.
+
+
+\section{Autopilot Simulation with Nonlinear Dynamics}
+To evaluate the performance of the unified LQT controller, we simulate the nonlinear dynamics of the B747 aircraft. The unified controller is implemented using output feedback with the following tuned weights \( \mathbf{Q} \) and \( \mathbf{R} \) matrices:
+\[
+\mathbf{Q} = \mathrm{diag}(10^{14}, 0, 0, 0, 2.5 \cdot 10^{7}, 10^{13}, 10^{8}, 10^{10}, 10^{5}), \quad \mathbf{R} = \mathrm{diag}(10^{14}, 10^{7}).
+\]
+The resulting optimal gain matrix \( \mathbf{K} \) is:
+\[
+\mathbf{K} =
+\begin{bmatrix}
+K_u^u & K_u^\theta & K_u^h & K_u^{\epsilon_u} & K_u^{\epsilon_h} \\
+K_h^u & K_h^\theta & K_h^h & K_h^{\epsilon_u} & K_h^{\epsilon_h}
+\end{bmatrix}
+=
+\begin{bmatrix}
+-2.21 \cdot 10^{-5} & -1.16 & -7.48 \cdot 10^{-4} & -1.57 \cdot 10^{-5} & 3.16 \cdot 10^{-5} \\
+3.16 \cdot 10^{3}   & -843 & 3.60 \cdot 10^{-3} & -31.6 & -1.57 \cdot 10^{-4}
+\end{bmatrix}
+\]
+
+
+\subsection{Altitude Response}
+Figure~\ref{fig:altitude_response_nonlinear} illustrates the altitude tracking performance of the nonlinear system under the unified LQT controller. The response shows a noticeable undershoot during the initial transient phase, with the altitude temporarily dropping below the reference before recovering. Despite this initial dip, the system successfully stabilizes and tracks the reference altitude of \(13,192 \, \text{m}\) with high accuracy. The steady-state error is effectively eliminated, and the response demonstrates smooth settling behavior after approximately \(100 \, \text{s}\).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{altitude_response_nonlinear.png}
+    \caption{Altitude response of the unified LQT controller on the nonlinear system.}
+    \label{fig:altitude_response_nonlinear}
+\end{figure}
+
+\subsection{Speed Response}
+The speed response of the nonlinear system under the unified LQT controller is presented in Figure~\ref{fig:speed_response_nonlinear}. Initially, the speed exhibits a rapid increase followed by a smooth, gradual convergence toward the desired reference speed of \(245.9 \, \text{m/s}\). While oscillations occur in the first \(25 \, \text{s}\), the controller effectively reduces these deviations and stabilizes the response. The system achieves zero steady-state error after $500\,\text{s}$, ensuring accurate tracking of the reference speed with a smooth and stable trajectory.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{speed_response_nonlinear.png}
+    \caption{Speed response of the unified LQT controller on the nonlinear system.}
+    \label{fig:speed_response_nonlinear}
+\end{figure}
+
+\subsection{Discussion}
+The unified LQT controller demonstrates strong performance in handling the nonlinear system dynamics for both altitude and speed control. While the altitude response shows an initial undershoot during the transient phase, the system stabilizes and achieves accurate tracking with zero steady-state error. Similarly, the speed response exhibits initial oscillations but converges smoothly to the reference value without any steady-state deviation. These results validate the effectiveness of the unified controller in maintaining adequate performance despite the nonlinear nature of the system.
+
+\subsection{Robustness Analysis}
+
+The robustness of the unified LQT controller was analyzed under wind gust disturbances and measurement noise. The wind gust spectrum is modeled as:
+\[
+\phi_w(s) = 2L\sigma^2\frac{1 + 3L^2s^2}{(1 + L^2s^2)^2},
+\]
+with gust length \( L = 3.39 \) and variance \( \sigma^2 = 0.01 \). Measurement noise with variances \( \sigma_h^2 = 1 \, \mathrm{m^2} \) for altitude and \( \sigma_u^2 = 0.1 \, \mathrm{(m/s)^2} \) for speed was added to simulate realistic conditions. 
+
+Figure~\ref{fig:robustness_alt_speed_figures} illustrates the altitude and speed responses of the nonlinear system when subjected to these perturbations. The altitude response achieves steady-state tracking with minor oscillations introduced by the disturbances, reflecting the controller's ability to reject low-frequency wind gusts. However, the speed response exhibits noticeable noise amplification and slower convergence to the reference speed.\\
+\newline
+In order to further verify the robustness of the controller, we investigate the frequency response  considering the following model uncertainty:
+\[
+M(s) = \frac{\omega_n^2}{s^2 + 2\xi\omega_ns+\omega_n^2} - 1 \quad\quad \omega_n=40 \text{ and } \xi = 0.3
+\]
+
+\begin{figure}[H]
+    \centering
+    \subfigure[Altitude Response]{
+        \includegraphics[width=0.45\textwidth]{altitude_response_robustness.png}
+        \label{fig:altitude_response_robustness}
+    }
+    \subfigure[Speed Response]{
+        \includegraphics[width=0.45\textwidth]{speed_response_robustness.png}
+       \label{fig:speed_response_robustness}
+    }
+    \caption{Responses of the nonlinear system under wind disturbances and measurement noise.}
+    \label{fig:robustness_alt_speed_figures}
+\end{figure}
+
+Figure~\ref{fig:robustness_frequency} shows the frequency-domain analysis with robustness conditions:
+\[
+|\phi_w(j\omega)| < |G_{up}(j\omega)|, \quad |G_{he}(j\omega)| < |1/M(j\omega)|.
+\]
+Both control channels satisfy the upper bound \( |1/M(j\omega)| \) for frequencies between \( 10^{-1} \) and \( 10^3 \, \text{rad/s} \), ensuring robustness to model uncertainties. The altitude channel \( |G_{he}(j\omega)| \) exceeds the wind spectrum \( |\phi_w(j\omega)| \) below 50 rad/s, leading to minimal altitude disturbance, as shown in Figure~\ref{fig:altitude_response_robustness}.  
+
+In contrast, the speed channel \( |G_{up}(j\omega)| \) remains below \( |\phi_w(j\omega)| \) across the entire frequency range. Consequently, as seen in Figure~\ref{fig:altitude_response_robustness}, the speed response is significantly affected by wind disturbances and high-frequency noise, indicating a need for further controller tuning.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{frequency_response_robustness.png}
+    \caption{Frequency response comparison for robustness analysis.}
+    \label{fig:robustness_frequency}
+\end{figure}
+
+\section{Conclusion}
+
+This study focused on the formulation and control of a B747-100 aircraft by deriving and linearizing its equations of motion about a steady flight condition. The dynamics were decoupled into longitudinal and lateral components, leading to linear state-space models suitable for control design. Both classical single-input single-output (SISO) methods and modern Linear Quadratic Tracking (LQT) techniques were implemented to regulate pitch, speed, and altitude.
+
+The results showed that classical compensators, such as lead and PID controllers, provided acceptable transient and steady-state performance in linear and nonlinear simulations. The LQT controller improved coordination of altitude and speed, effectively handling coupled dynamics while achieving better overall performance. However, challenges included slower speed convergence, sensitivity to disturbances, and the need for robust tuning.
+
+\subsection*{Lessons Learned}
+\begin{enumerate}
+    \item \textbf{Value of Linearization:} Linear models simplified initial controller design but required validation against nonlinear simulations to expose limitations.
+    \item \textbf{Classical vs. Modern Control:} Classical methods like lead and PID are intuitive but struggle with coupled dynamics, whereas LQT offers a systematic approach at the cost of complex tuning.
+    \item \textbf{Performance Trade-offs:} Improving one metric (e.g., altitude) often degraded another (e.g., speed). Controllers must prioritize objectives using multi-objective optimization.
+    \item \textbf{Robustness Challenges:} Sensitivity to disturbances like wind gusts and measurement noise highlighted the need for robust or adaptive control strategies.
+    \item \textbf{Tuning and Validation:} Iterative refinement, nonlinear simulations, and frequency-domain checks were crucial for ensuring reliable performance.
+\end{enumerate}
+
+\subsection*{Summary}
+In conclusion, linear models provided a strong foundation for controller design, but nonlinear effects and robustness to disturbances must be addressed for practical implementations. This work underscores the importance of balancing simplicity, performance, and robustness in aircraft control systems.
+
+
+
+
+\clearpage
+\appendix
+\section{Forces and Moments Aerodynamic and Control Derivatives Matrices}
+\label{sec:aerodynamic_control_derivatives}
+\[
+\mathbf{H}_1 =
+\begin{bmatrix}
+X_u & X_v & X_w \\
+Y_u & Y_v & Y_w \\
+Z_u & Z_v & Z_w
+\end{bmatrix}, \quad
+\mathbf{H}_2 =
+\begin{bmatrix}
+X_p & X_q & X_r \\
+Y_p & Y_q & Y_r \\
+Z_p & Z_q & Z_r
+\end{bmatrix}, \quad
+\mathbf{H}_3 =
+\begin{bmatrix}
+X_{\dot{u}} & X_{\dot{v}} & X_{\dot{w}} \\
+Y_{\dot{u}} & Y_{\dot{v}} & Y_{\dot{w}} \\
+Z_{\dot{u}} & Z_{\dot{v}} & Z_{\dot{w}}
+\end{bmatrix}, \quad
+\mathbf{H}_4 =
+\begin{bmatrix}
+X_{\dot{p}} & X_{\dot{q}} & X_{\dot{r}} \\
+Y_{\dot{p}} & Y_{\dot{q}} & Y_{\dot{r}} \\
+Z_{\dot{p}} & Z_{\dot{q}} & Z_{\dot{r}}
+\end{bmatrix},
+\]
+\[
+\mathbf{J}_1 =
+\begin{bmatrix}
+X_{\delta_e} & X_{\delta_p} \\
+Y_{\delta_e} & Y_{\delta_p} \\
+Z_{\delta_e} & Z_{\delta_p}
+\end{bmatrix}, \quad
+\mathbf{J}_2 =
+\begin{bmatrix}
+X_{\delta_a} & X_{\delta_r} \\
+Y_{\delta_a} & Y_{\delta_r} \\
+Z_{\delta_a} & Z_{\delta_r}
+\end{bmatrix}.
+\]
+\[
+\mathbf{Q}_1 =
+\begin{bmatrix}
+L_u & L_v & L_w \\
+M_u & M_v & M_w \\
+N_u & N_v & N_w
+\end{bmatrix}, \quad
+\mathbf{Q}_2 =
+\begin{bmatrix}
+L_p & L_q & L_r \\
+M_p & M_q & M_r \\
+N_p & N_q & N_r
+\end{bmatrix}, \quad
+\mathbf{Q}_3 =
+\begin{bmatrix}
+L_{\dot{u}} & L_{\dot{v}} & L_{\dot{w}} \\
+M_{\dot{u}} & M_{\dot{v}} & M_{\dot{w}} \\
+N_{\dot{u}} & N_{\dot{v}} & N_{\dot{w}}
+\end{bmatrix}, \quad
+\mathbf{Q}_4 =
+\begin{bmatrix}
+L_{\dot{p}} & L_{\dot{q}} & L_{\dot{r}} \\
+M_{\dot{p}} & M_{\dot{q}} & M_{\dot{r}} \\
+N_{\dot{p}} & N_{\dot{q}} & N_{\dot{r}}
+\end{bmatrix},
+\]
+
+\[
+\mathbf{R}_1 =
+\begin{bmatrix}
+L_{\delta_e} & L_{\delta_p} \\
+M_{\delta_e} & M_{\delta_p} \\
+N_{\delta_e} & N_{\delta_p}
+\end{bmatrix}, \quad
+\mathbf{R}_2 =
+\begin{bmatrix}
+L_{\delta_a} & L_{\delta_r} \\
+M_{\delta_a} & M_{\delta_r} \\
+N_{\delta_a} & N_{\delta_r}
+\end{bmatrix}.
+\]
+
+\section{B747-100 Data}
+\label{sec:b747_data}
+This appendix presents the data for the B747-100 aircraft.
+
+\subsection{Longitudinal Derivatives}
+
+The longitudinal aerodynamic and control derivatives are shown in the following table:
+
+\begin{table}[H]
+    \centering
+    \caption{B747-100 Longitudinal Derivatives}
+    \begin{tabular}{lccc}
+        \toprule
+        & $X (N)$ & $Z (N)$ & $M (m \cdot N)$ \\
+        \midrule
+        $u \, (m/s)$ & $-1.982 \times 10^3$ & $-2.595 \times 10^4$ & $1.593 \times 10^4$ \\
+        $w \, (m/s)$ & $4.025 \times 10^3$ & $-9.030 \times 10^4$ & $-1.563 \times 10^5$ \\
+        $q \, (rad/s)$ & $0$ & $-4.524 \times 10^5$ & $-1.521 \times 10^7$ \\
+        $\dot{w} \, (m/s^2)$ & $0$ & $1.909 \times 10^3$ & $-1.702 \times 10^4$ \\
+        $\delta_e$ & $-16.5299$ & $-1.5794 \times 10^6$ & $-5.204 \times 10^7$ \\
+        $\delta_p$ & $8.4953 \times 10^5$ & $0$ & $0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Lateral Derivatives}
+
+The lateral aerodynamic and control derivatives are shown in the following table:
+
+\begin{table}[H]
+    \centering
+    \caption{B747-100 Lateral Derivatives}
+    \begin{tabular}{lccc}
+        \toprule
+        & $Y (N)$ & $L (m \cdot N)$ & $N (m \cdot N)$ \\
+        \midrule
+        $v \, (m/s)$ & $-1.103 \times 10^4$ & $-3.062 \times 10^5$ & $2.131 \times 10^5$ \\
+        $p \, (rad/s)$ & $0$ & $-1.076 \times 10^7$ & $-1.33 \times 10^6$ \\
+        $r \, (rad/s)$ & $0$ & $9.925 \times 10^6$ & $-8.934 \times 10^6$ \\
+        $\delta_a$ & $0$ & $-3.532 \times 10^6$ & $-5.095 \times 10^4$ \\
+        $\delta_r$ & $4.962 \times 10^5$ & $1.801 \times 10^6$ & $-3.246 \times 10^7$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Aircraft Parameters}
+
+The key aircraft parameters used in this analysis are summarized in the following table:
+
+\begin{table}[H]
+    \centering
+    \caption{B747-100 Aircraft Parameters}
+    \begin{tabular}{lc}
+        \toprule
+        Parameter & Value \\
+        \midrule
+        Weight, $W$ (N) & $2.83176 \times 10^6$ \\
+        $I_{xx}$ ($kg \cdot m^2$) & $0.247 \times 10^8$ \\
+        $I_{yy}$ ($kg \cdot m^2$) & $0.449 \times 10^8$ \\
+        $I_{xz}$ ($kg \cdot m^2$) & $-0.212 \times 10^7$ \\
+        $U_e$ ($m/s$) & $235.9$ \\
+        $\theta_e$ & $0$ \\
+        $C_{L_e}$ & $0.654$ \\
+        $C_{D_e}$ & $0.0430$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Unified Controller Augmented System}
+\label{unifiedaugmentedsystem}
+\begin{align*}
+\begin{bmatrix}\dot{u} \\ \dot{w} \\ \dot{q} \\ \dot{\theta} \\ \dot{h} \\ \dot{\delta_e} \\ \dot{\delta_p} \\ \dot{\epsilon}_u \\ \dot{\epsilon}_h 
+\end{bmatrix} &= \begin{bmatrix}
+&  &  &  & 0 &  &  & 0 & 0 \\[-2pt]
+\multicolumn{4}{c}{\mathbf{A}_{long}} & 0 & \multicolumn{2}{c}{\mathbf{B}_{long}} & 0 & 0 \\[-2pt]
+ &  &  &  &0 &  &  &  0 & 0 \\[-2pt]
+ &  &  & &  0&  &  & 0 & 0 \\
+0 & -1 & 0 & 0 & U_e & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & -10 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & -\frac{1}{3.5} & 0 & 0 \\
+-1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & -1 & 0 & 0 & 0 & 0
+\end{bmatrix}\begin{bmatrix}u \\ w \\  {q} \\ {\theta} \\ {h} \\ {\delta_e} \\ \delta_p \\ {\epsilon}_u \\ {\epsilon}_h 
+\end{bmatrix} + \begin{bmatrix}
+0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 10 & 0 \\ 0 & \frac{1}{3.5} \\ 0 & 0 \\ 0 & 0
+\end{bmatrix}\begin{bmatrix}u_e \\ u_p\end{bmatrix} + \begin{bmatrix}
+0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 0 & 0 \\ 1 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix}u_c \\ h_c\end{bmatrix} \\
+\mathbf{x}_{aug} &= \mathbf{A}_{aug} \mathbf{x}_{aug} + \mathbf{B}_{aug} \mathbf{u}_{aug} + \mathbf{Er}
+\end{align*}
+\[
+\mathbf{y} = 
+\begin{bmatrix}
+u \\ 
+\theta \\ 
+h \\ 
+\epsilon_u \\ 
+\epsilon_h 
+\end{bmatrix}
+= 
+\begin{bmatrix}
+1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 \\
+0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+u \\ 
+w \\ 
+q \\ 
+\theta \\ 
+h \\ 
+\delta_e \\ 
+\delta_p \\ 
+\epsilon_u \\ 
+\epsilon_h 
+\end{bmatrix} = \mathbf{Cx}_{aug}
+\]
+The performance output is:
+\[
+\mathbf{z} = \begin{bmatrix}u \\ h\end{bmatrix} = \begin{bmatrix}1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+0 & 0 & 0 & 0 & 1 & 0 & 0 & 0 & 0 \end{bmatrix}\mathbf{x}_{aug} = \mathbf{Hx}_{aug}
+\]
+\end{document}

@@ -1,0 +1,79 @@
+function [ret_Coef, ret_Dat] = set_boing_747_100(Coef, Dat)
+    Dat.W = 2.83176e+6; % weight (N)
+    Dat.S = 511; % wing plan area (m^2)
+    Dat.c_bar = 8.324; % mean chord (m)
+    Dat.b = 59.64; % wing span (m)
+    Dat.I_xx = 0.247e+8; % moment of inertia (kg m^2)
+    Dat.I_yy = 0.449e+8;
+    Dat.I_zz = 0.673e+8;
+    Dat.I_zx = -0.212e+7;
+    Dat.U_e = 235.9; % steady flight velocity (m/s)
+    Dat.rho = 0.3045; % density (kg/m^3)
+    Dat.g = 9.81; % gravity (m/s^2)
+    Dat.m = Dat.W / Dat.g; % mass (kg)
+    Dat.theta_e = 0.0;
+    Dat.h_e = 12192; % altitude
+
+    Dat.C_w_e = Dat.W / (0.5 * Dat.rho * Dat.S * Dat.U_e^2); % non-dimensional term of weight \hat{mg}
+    Dat.C_L_e = Dat.C_w_e * cos(Dat.theta_e); % initial C_L lift coefficients
+    Dat.C_D_e = 0.043; % initial C_D lift coefficients (given)
+    Dat.C_z_e = - Dat.C_L_e;
+    Dat.C_x_e = Dat.C_w_e * sin(Dat.theta_e); 
+    Dat.C_T_e = Dat.C_D_e + Dat.C_x_e;
+    Dat.C_m_e = 0.0;
+    % (2.4) longitudinal terms
+    Coef.x.u = -0.1080;
+    Coef.x.alpha = 0.2193; % Coef_{x_\alpha}
+    Coef.x.q = 0.0;
+    Coef.x.u_dot = 0.0; % C_{x_{\dot u}}
+    Coef.x.alpha_dot = 0.0; % C_{x_{\dot \alpha}}
+    Coef.x.q_dot = 0.0;
+    Coef.z.u = -0.1060;
+    Coef.z.alpha = -4.9200;
+
+    Coef.z.q = -5.9210;
+    Coef.z.u_dot = 0.0;
+    Coef.z.alpha_dot = 5.8960;
+    Coef.z.q_dot = 0.0;
+    Coef.m.u = 0.1043;
+    Coef.m.alpha = -1.0230;
+    Coef.m.q = -23.9200;
+    Coef.m.u_dot = 0.0;
+    Coef.m.alpha_dot = -6.3140;
+    Coef.m.q_dot = 0.0;
+    
+    Coef.x.delta_e = -3.818e-6; %C_{x_{\delta_e}}
+    Coef.z.delta_e = -0.3648;
+    Coef.m.delta_e = -1.444;
+    Coef.x.delta_p = 0.3 * Dat.C_w_e; % this and the following delta_p are assumptions  
+    Coef.z.delta_p = 0;
+    Coef.m.delta_p = 0;
+    % (2.5) lateral terms
+    Coef.y.beta = -0.8771; % C_{y_\beta}
+    Coef.y.p = 0;
+    Coef.y.r = 0;
+    Coef.y.beta_dot = 0; % C_{y_{\dot \beta}}
+    Coef.y.p_dot = 0;
+    Coef.y.r_dot = 0;
+    Coef.l.beta = -0.2797;
+    Coef.l.p = -0.3295;
+    Coef.l.r = 0.3040;
+    Coef.l.beta_dot = 0; % C_{l_{\dot \beta}}
+    Coef.l.p_dot = 0;
+    Coef.l.r_dot = 0;
+    Coef.n.beta = 0.1946;
+    Coef.n.p = -0.04073;
+    Coef.n.r = -0.2737;
+    Coef.n.beta_dot = 0; % C_{n_{\dot \beta}}
+    Coef.n.p_dot = 0;
+    Coef.n.r_dot = 0;
+    Coef.y.delta_a = 0; %C_{y_{\delta_a}}
+    Coef.y.delta_r = 0.1146;
+    Coef.l.delta_a = -1.368e-2;
+    Coef.l.delta_r = 6.976e-3;
+    Coef.n.delta_a = -1.973e-4;
+    Coef.n.delta_r = -0.1257; 
+    
+    ret_Coef = Coef; 
+    ret_Dat = Dat; 
+end

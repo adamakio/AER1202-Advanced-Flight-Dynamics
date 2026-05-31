@@ -1,0 +1,30 @@
+# MATLAB/Simulink build artifacts
+slprj/
+*.slxc
+*.autosave
+*.asv
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.out
+*.synctex.gz
+
+# Redundant folders
+submission - test/
+submission/
+Solutions/
+
+# Submission zip archives
+*.zip
+
+# Instructor materials (copyright — not user's own work)
+Lectures/
+Notes/
+References/
+Tutorials/
+Final Exam/
+
+# macOS
+.DS_Store
+**/.DS_Store
