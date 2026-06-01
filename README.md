@@ -10,11 +10,11 @@ Graduate course covering the modelling, analysis, and control of fixed-wing airc
 
 | Folder | Topic | Key Methods |
 |--------|-------|-------------|
-| [A1](Assignments/A1/) | 6-DOF Equations of Motion | Aerodynamic derivatives, nonlinear EOM |
-| [A2](Assignments/A2/) | Classical Control Design | Lead compensator, PID, Simulink |
-| [A3](Assignments/A3/) | State Feedback & Eigenstructure Design | Pole placement, eigenstructure assignment |
-| [A4](Assignments/A4/) | Optimal Control — Altitude Hold Autopilot | LQT, augmented state-space |
-| [A5](Assignments/A5/) | Observer-Based Velocity Tracking | Luenberger observer, wind disturbance |
+| [A1](A1/) | 6-DOF Equations of Motion | Aerodynamic derivatives, nonlinear EOM |
+| [A2](A2/) | Classical Control Design | Lead compensator, PID, Simulink |
+| [A3](A3/) | State Feedback & Eigenstructure Design | Pole placement, eigenstructure assignment |
+| [A4](A4/) | Optimal Control — Altitude Hold Autopilot | LQT, augmented state-space |
+| [A5](A5/) | Observer-Based Velocity Tracking | Luenberger observer, wind disturbance |
 
 ## Project
 
